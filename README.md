@@ -5,13 +5,16 @@ GitHub Actions builders for apps based on the Hello Pear templates. Each workflo
 | Workflow | Platforms | Downloadable artifacts |
 | --- | --- | --- |
 | [Build Electron](.github/workflows/build-electron.yml) | Linux and macOS x64/arm64, Windows x64 | Linux AppImage, Snap and Flatpak tarball, macOS DMG, Windows portable ZIP |
-| [Build Bare](.github/workflows/build-bare.yml) | Linux, macOS and Windows x64/arm64 | Standalone binaries and a combined `bare-by-arch` deployment archive |
-| [Build Daemon](.github/workflows/build-daemon.yml) | Linux, macOS and Windows x64/arm64 | Standalone binaries and a combined `daemon-by-arch` deployment archive |
-| [Build Mobile](.github/workflows/build-react-native.yml) | iOS and Android | `mobile-stage` OTA payload and `mobile-source-metadata`. Optional native builds, signing and [test track submissions](RELEASING.md) |
+| [Build Headless](.github/workflows/build-headless.yml) | Linux, macOS and Windows x64/arm64 | Standalone binaries and a combined `<name>-by-arch` deployment archive |
+| [Build Mobile](.github/workflows/build-react-native.yml) | iOS and Android | `<name>-stage` OTA payload and `<name>-source-metadata`. Optional native builds, signing and [test track submissions](RELEASING.md) |
+
+Artifact names start with the app repository name. For example, `acme/my-app` produces `my-app-linux-x64` and `my-app-by-arch` in **Build Headless**.
 
 ## Run a build
 
 Open **Actions**, select a builder, then choose **Run workflow**. The form prefills `repository` with the matching `holepunchto/hello-pear-*` app and `ref` with `main`. Edit either field to build a different source.
+
+**Build Headless** defaults to `holepunchto/hello-pear-bare`. To build Daemon, set `repository` to `holepunchto/hello-pear-daemon`.
 
 Leave `upgrade-key` blank to use `upgrade` or `upgrade.dev` from the app’s `package.json`. For a stock template with a placeholder, enter the public `pear://` link from `pear touch`.
 
@@ -19,7 +22,11 @@ Download the results from **Artifacts** on the workflow run. The Bare and Daemon
 
 In **Build Mobile**, enable `native` for unsigned builds, `sign` for signed downloads or `publish` to submit to TestFlight and Google Play internal testing. Each option includes the preceding steps. [Set up mobile releases](RELEASING.md) before signing or publishing.
 
-For central builds of a private Electron or React Native app, add a read-only deploy key to the source repository and store its private key in the builder's Actions secrets as `PEAR_ELECTRON_SOURCE_SSH_KEY` or `PEAR_REACT_NATIVE_SOURCE_SSH_KEY`, respectively. Each key applies only to the matching `hello-pear-*` repository under the same owner as the repository where the run starts. Other repositories use the workflow token. Electron and React Native platform jobs build from the run's source archive. Use a private builder when that archive contains private source.
+## Private Electron and Mobile repositories
+
+Enter the app’s `owner/name` in `repository`. The app and builder can have different owners. Use a private builder for private source because these workflows upload a source archive as a run artifact.
+
+If the workflow token cannot read the app, add a read-only deploy key to the app repository and store its private key in the builder’s Actions secrets as `PEAR_ELECTRON_SOURCE_SSH_KEY` or `PEAR_REACT_NATIVE_SOURCE_SSH_KEY`. For a reusable workflow, pass the matching secret from the caller. Checkout fails if neither credential grants access.
 
 ## Call a builder from an app
 
@@ -37,7 +44,7 @@ permissions:
 
 jobs:
   build:
-    uses: holepunchto/hello-pear-ci-build/.github/workflows/build-bare.yml@main
+    uses: holepunchto/hello-pear-ci-build/.github/workflows/build-headless.yml@main
     with:
       repository: ${{ github.repository }}
       ref: ${{ github.sha }}
