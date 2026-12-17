@@ -1,4 +1,4 @@
-name: Build Headless
+name: Build Bare
 
 on:
   workflow_dispatch:
@@ -73,7 +73,7 @@ jobs:
         env:
           UPGRADE_KEY: ${{ needs.source.outputs.upgrade-key }}
         run: npm pkg set "upgrade=$UPGRADE_KEY"
-      - name: Build headless app
+      - name: Build Bare app
         uses: holepunchto/actions/run-npm-script@v1
         with:
           script: make:${{ matrix.host }}
